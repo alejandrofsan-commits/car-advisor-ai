@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Advisor AI</title>
+
+<style>
+:root {
+    --bg: #0b1020;
+    --panel: #151d30;
+    --text: #f4f6fb;
+    --muted: #a2aec2;
+    --accent: #63a8ff;
+    --border: #29354c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+}
+
+header {
+    padding: 24px 7%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.logo span { color: var(--accent); }
+
+.tag {
+    color: var(--accent);
+    font-size: 12px;
+    border: 1px solid var(--accent);
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+main {
+    max-width: 1100px;
+    margin: 55px auto;
+    padding: 0 22px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    margin-bottom: 12px;
+}
+
+.hero p, .muted { color: var(--muted); }
+
+.search-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 35px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 115px;
+    background: #0d1527;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font: inherit;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #071225;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled { opacity: .5; cursor: wait; }
+
+#loading {
+    display: none;
+    text-align: center;
+    padding: 25px;
+    color: var(--accent);
+}
+
+#resultado { margin-top: 30px; }
+
+.summary {
+    background: var(--panel);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+}
+
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.car-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.car-image {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    background: #202b40;
+    display: block;
+}
+
+.no-image {
+    height: 240px;
+    display: grid;
+    place-items: center;
+    background: #202b40;
+    color: var(--muted);
+}
+
+.car-content { padding: 22px; }
+
+.car-content h3 { margin-top: 0; font-size: 23px; }
+
+.price {
+    color: var(--accent);
+    font-size: 21px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.specs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.spec {
+    background: #0d1527;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.spec small { color: var(--muted); display: block; }
+.spec strong { display: block; margin-top: 5px; }
+
+h4 { margin-bottom: 8px; }
+
+li {
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.reason {
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.error {
+    background: #49232b;
+    color: #ffd4da;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 700px) {
+    header { padding: 18px; }
+    main { margin: 35px auto; }
+    .car-grid { grid-template-columns: 1fr; }
+    .car-image, .no-image { height: 210px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CAR ADVISOR <span>AI</span></div>
+    <div class="tag">INTELLIGENT CAR FINDER</div>
+</header>
+
+<main>
+
+<section class="hero">
+    <h1>Encuentra tu próximo coche.</h1>
+    <p>Inteligencia artificial para encontrar el vehículo que mejor se adapta a ti.</p>
+</section>
+
+<section class="search-box">
+    <h2>¿Qué coche estás buscando?</h2>
+    <p class="muted">Cuéntanos tu presupuesto, necesidades y preferencias.</p>
+
+    <textarea id="gustos" placeholder="Ejemplo: Busco un SUV eléctrico familiar, presupuesto máximo 40.000 euros, buena autonomía, maletero amplio y cómodo para viajar."></textarea>
+
+    <button id="btnBuscar" onclick="enviarPeticion()">
+        Encontrar mi coche
+    </button>
+</section>
+
+<div id="loading">
+    Analizando el mercado y buscando los mejores vehículos...
+</div>
+
+<section id="resultado"></section>
+
+</main>
+
+<footer>
+    CAR ADVISOR AI · Intelligent Automotive Recommendations
+</footer>
+
+<script>
+const resultadoDiv = document.getElementById("resultado");
+const btn = document.getElementById("btnBuscar");
+const loading = document.getElementById("loading");
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+}
+
+function mostrarLista(items) {
+    if (!Array.isArray(items)) return "";
+    return items.map(item => `<li>${escapeHTML(item)}</li>`).join("");
+}
+
+function tarjetaCoche(coche) {
+    const nombre = `${coche.marca || ""} ${coche.modelo || ""}`.trim();
+    const imagen = typeof coche.imagen === "string" &&
+        coche.imagen.startsWith("https://")
+        ? `<img class="car-image" src="${escapeHTML(coche.imagen)}" alt="${escapeHTML(nombre)}" loading="lazy" onerror="this.outerHTML='<div class=no-image>Imagen no disponible</div>'">`
+        : `<div class="no-image">Imagen no disponible</div>`;
+
+    return `
+    <article class="car-card">
+        ${imagen}
+        <div class="car-content">
+            <h3>${escapeHTML(nombre)}</h3>
+            <div class="price">${escapeHTML(coche.precio_estimado || "Precio no disponible")}</div>
+
+            <div class="specs">
+                <div class="spec">
+                    <small>Motor</small>
+                    <strong>${escapeHTML(coche.tipo_motor || "N/D")}</strong>
+                </div>
+                <div class="spec">
+                    <small>Autonomía</small>
+                    <strong>${escapeHTML(coche.autonomia || "N/D")}</strong>
+                </div>
+                <div class="spec">
+                    <small>Potencia</small>
+                    <strong>${escapeHTML(coche.potencia || "N/D")}</strong>
+                </div>
+                <div class="spec">
+                    <small>Maletero</small>
+                    <strong>${escapeHTML(coche.maletero || "N/D")}</strong>
+                </div>
+            </div>
+
+            <h4>Ventajas</h4>
+            <ul>${mostrarLista(coche.ventajas)}</ul>
+
+            <h4>Inconvenientes</h4>
+            <ul>${mostrarLista(coche.inconvenientes)}</ul>
+
+            <div class="reason">
+                <strong>¿Por qué lo recomendamos?</strong>
+                <p>${escapeHTML(coche.motivo_recomendacion || "")}</p>
+            </div>
+        </div>
+    </article>`;
+}
+
+async function enviarPeticion() {
+    const gustos = document.getElementById("gustos").value.trim();
+
+    if (!gustos) {
+        alert("Describe qué coche estás buscando.");
+        return;
+    }
+
+    btn.disabled = true;
+    loading.style.display = "block";
+    resultadoDiv.innerHTML = "";
+
+    try {
+        const response = await fetch("/api/recomendar", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({gustos})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Error del servidor");
+        }
+
+        const resultado = data.resultado;
+        const coches = resultado.coches || [];
+
+        if (!coches.length) {
+            throw new Error("No se han recibido recomendaciones.");
+        }
+
+        resultadoDiv.innerHTML = `
+            <div class="summary">
+                <h2>Tu selección personalizada</h2>
+                <p>${escapeHTML(resultado.resumen || "")}</p>
+            </div>
+            <div class="car-grid">
+                ${coches.map(tarjetaCoche).join("")}
+            </div>
+        `;
+
+    } catch (error) {
+        resultadoDiv.innerHTML =
+            `<div class="error">${escapeHTML(error.message)}</div>`;
+    } finally {
+        btn.disabled = false;
+        loading.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
+

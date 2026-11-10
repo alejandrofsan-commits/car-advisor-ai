@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.swp
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+mobile/node_modules/
+mobile/.expo/
+*_backup.py
+*_backup.html
