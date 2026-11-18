@@ -6,8 +6,10 @@ ENRICHMENT_SCHEMA = {
         "tipo_motor": None,
         "autonomia_total_wltp": None,
         "autonomia_electrica_wltp": None,
+        "autonomia_electrica_wltp_num": None,
         "consumo_combustible": None,
         "consumo_combustible_num": None,
+        "consumo_combustible_bateria_descargada_num": None,
         "consumo_electrico": None,
         "consumo_electrico_num": None,
         "deposito_litros": None,
@@ -48,10 +50,10 @@ Use only figures explicitly supported by the supplied sources. Never guess.
 - Prefer manufacturer technical sheets and official WLTP values; then ADAC, EV Database and reputable automotive publications.
 - Identify the exact powertrain first: BEV, PHEV, HEV, MHEV, petrol or diesel. Do not treat all hybrids as plug-in hybrids.
 - For BEV: electric WLTP range, usable battery kWh and electricity consumption kWh/100 km.
-- For PHEV: electric-only WLTP range, combined weighted fuel consumption, fuel tank litres and electric consumption only if explicitly published. Never confuse electric-only range with total range.
+- For PHEV: electric-only WLTP range, numeric electric range, fuel tank litres, and fuel consumption in charge-sustaining mode (battery depleted), explicitly distinguishing it from weighted combined WLTP consumption. Extract the battery-depleted consumption only when explicitly supported by a source. Never confuse electric-only range with total range.
 - For HEV/MHEV/petrol/diesel: combined WLTP fuel consumption l/100 km and fuel tank litres; total range only if explicitly published.
 - Search snippets may contain multiple trims: use figures only when they match the exact version or clearly apply to the model/engine.
-- Return numeric values in *_num / tank / battery fields only when directly supported by sources. Do not calculate ranges here.
+- Return numeric values in *_num / tank / battery fields only when directly supported by sources. For PHEV, autonomia_electrica_wltp_num must be the numeric electric WLTP range and consumo_combustible_bateria_descargada_num must be the fuel consumption with the battery depleted (charge-sustaining mode), not weighted combined consumption. Do not calculate ranges here.
 - If a figure is missing, return null.
 - Price must refer to {market['market']} and currency {market['currency']}.
 - Include only exact URLs present in each vehicle's search results.

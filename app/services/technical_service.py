@@ -63,8 +63,25 @@ def completar_autonomias(coche: dict, datos: dict) -> None:
             coche["autonomia_electrica_estimada"] = estimacion
             if not coche.get("autonomia_electrica"):
                 coche["autonomia_electrica"] = estimacion
+
         if tipo == Motorizacion.BEV:
             coche["autonomia_total"] = None
+
+        elif tipo == Motorizacion.PHEV and not coche.get("autonomia_total"):
+            autonomia_electrica = (
+                numero(datos.get("autonomia_electrica_wltp_num"))
+                or numero(coche.get("autonomia_electrica"))
+            )
+            autonomia_combustion = _estimar_km(
+                numero(datos.get("deposito_litros")),
+                numero(datos.get("consumo_combustible_bateria_descargada_num")),
+            )
+            if autonomia_electrica and autonomia_combustion:
+                total = round(autonomia_electrica + autonomia_combustion)
+                coche["autonomia_total"] = (
+                    f"≈ {total} km (estimación: autonomía eléctrica WLTP "
+                    "más autonomía con batería descargada)"
+                )
 
     elif tipo in COMBUSTION:
         km = _estimar_km(numero(datos.get("deposito_litros")), numero(datos.get("consumo_combustible_num")))

@@ -29,7 +29,7 @@ _FUEL_FIELDS = "WLTP fuel consumption l/100 km fuel tank capacity litres total d
 
 CAMPOS_BUSQUEDA: dict[Motorizacion, str] = {
     Motorizacion.BEV: "WLTP electric range usable battery capacity kWh electricity consumption kWh/100 km",
-    Motorizacion.PHEV: "WLTP electric-only range combined weighted fuel consumption l/100 km fuel tank litres battery capacity",
+    Motorizacion.PHEV: "WLTP electric-only range fuel tank capacity litres charge sustaining mode battery depleted fuel consumption l/100 km battery empty consumption",
     Motorizacion.HEV: _FUEL_FIELDS,
     Motorizacion.MHEV: _FUEL_FIELDS,
     Motorizacion.DIESEL: "WLTP diesel consumption l/100 km fuel tank capacity litres driving range",
@@ -39,7 +39,7 @@ CAMPOS_BUSQUEDA: dict[Motorizacion, str] = {
 
 CAMPOS_FALLBACK: dict[Motorizacion, str] = {
     Motorizacion.BEV: "electric WLTP range usable battery kWh net capacity consumption kWh/100km",
-    Motorizacion.PHEV: "electric-only WLTP range combined weighted fuel consumption l/100km fuel tank capacity",
+    Motorizacion.PHEV: "electric-only WLTP range fuel tank capacity litres charge sustaining battery depleted fuel consumption l/100km",
 }
 CAMPOS_FALLBACK_DEFECTO = "WLTP combined fuel consumption l/100km fuel tank capacity litres"
 
@@ -54,6 +54,9 @@ SENALES_REQUERIDAS: dict[Motorizacion, tuple[tuple[str, ...], ...]] = {
     Motorizacion.PHEV: (
         _CONSUMO,
         ("electric range", "electric-only", "e-reichweite", "autonomie électrique", "elektrisch bereik", "wltp"),
+        ("tank", "réservoir", "reservoir", "tankinhoud", "fuel tank", "litres"),
+        ("charge sustaining", "charge-sustaining", "battery depleted", "battery empty",
+         "depleted battery", "batterie déchargée", "batterij leeg", "batería descargada"),
     ),
 }
 SENALES_DEFECTO = (
