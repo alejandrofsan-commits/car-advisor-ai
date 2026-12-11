@@ -10,9 +10,12 @@ logger = logging.getLogger(__name__)
 
 # (clave en la respuesta de la IA, clave en el coche)
 MAPEO_CAMPOS = (
+    ("anio_modelo", "anio_modelo"),
+    ("generacion", "generacion"),
+    ("version_exacta", "version_exacta"),
     ("tipo_motor", "tipo_motor"),
-    ("autonomia_total_wltp", "autonomia_total"),
-    ("autonomia_electrica_wltp", "autonomia_electrica"),
+    ("autonomia_total_oficial", "autonomia_total_oficial"),
+    ("autonomia_electrica_wltp", "autonomia_electrica_wltp"),
     ("consumo_combustible", "consumo_combustible"),
     ("consumo_electrico", "consumo_electrico"),
     ("potencia", "potencia"),
@@ -21,7 +24,7 @@ MAPEO_CAMPOS = (
 )
 VALORES_VACIOS = (None, "", "N/D")
 MAX_FUENTES_FALLBACK = 5
-CAMPOS_TECNICOS = ("autonomia_total", "autonomia_electrica", "autonomia_electrica_estimada",
+CAMPOS_TECNICOS = ("autonomia_total_oficial", "autonomia_total_estimada", "autonomia_electrica_wltp", "autonomia_total", "autonomia_electrica", "autonomia_electrica_estimada",
                    "consumo_combustible", "consumo_electrico", "deposito_litros",
                    "bateria_util_kwh", "potencia", "maletero")
 
@@ -37,6 +40,11 @@ def _aplicar_ficha(coche: dict, ficha: dict, fuentes: list[dict]) -> None:
         if valor not in VALORES_VACIOS:
             coche[destino] = valor
 
+    if coche.get("autonomia_total_oficial"):
+        coche["autonomia_total"] = coche["autonomia_total_oficial"]
+    if coche.get("autonomia_electrica_wltp"):
+        coche["autonomia_electrica"] = coche["autonomia_electrica_wltp"]
+
     completar_autonomias(coche, ficha)
 
     # dict.fromkeys preserva el orden (a diferencia de set).
@@ -49,7 +57,14 @@ def enriquecer_coches(coches: list[dict], fuentes_por_coche: list[list[dict]],
                       market: dict, idioma: str) -> None:
     """Una sola llamada a Claude para extraer las fichas de todos los coches."""
     payload = [
-        {"marca": c.get("marca"), "modelo_version": c.get("modelo"), "resultados": fuentes}
+        {
+            "marca": c.get("marca"),
+            "modelo_version": c.get("modelo"),
+            "anio_modelo": c.get("anio_modelo"),
+            "generacion": c.get("generacion"),
+            "version_exacta": c.get("version_exacta"),
+            "resultados": fuentes
+        }
         for c, fuentes in zip(coches, fuentes_por_coche)
     ]
     try:

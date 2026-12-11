@@ -1,12 +1,38 @@
+# Environment and secrets
 .env
 .env.*
 !.env.example
-*.swp
+
+# Python
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Backups and archives
+*_backup*
+*.bak
+*.zip
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Local configuration
 .DS_Store
-mobile/node_modules/
-mobile/.expo/
-*_backup.py
-*_backup.html
+*.swp
+
+# Frontend local and historical files
+frontend/AGENTS.md
+frontend/App_20261118.tsx
+frontend/App_backup*
+frontend/App-backup*
+frontend/.env.backup
+frontend/.expo/
+frontend/node_modules/
+
+frontend/LICENSE
+
+# Expo template license
+frontend/LICENSE
